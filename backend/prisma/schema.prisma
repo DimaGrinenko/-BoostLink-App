@@ -1,0 +1,220 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  USER
+  PARTNER
+  ADMIN
+}
+
+enum Tier {
+  EXPLORER
+  CONTRIBUTOR
+  AMBASSADOR
+}
+
+enum QuestType {
+  VIDEO
+  SURVEY
+  PRODUCT
+  SOCIAL
+  PHOTO
+}
+
+enum Difficulty {
+  EASY
+  MEDIUM
+  HARD
+}
+
+enum QuestStatus {
+  DRAFT
+  ACTIVE
+  PAUSED
+  ARCHIVED
+}
+
+enum SubmissionStatus {
+  PENDING
+  ACCEPTED
+  REJECTED
+  EXPIRED
+}
+
+enum TransactionType {
+  EARN
+  SPEND
+  HOLD
+  RELEASE
+  REFUND
+  PARTNER_TOPUP
+  PURCHASE
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String
+  role         UserRole @default(USER)
+  name         String
+  handle       String   @unique
+  avatarUrl    String?
+  tier         Tier     @default(EXPLORER)
+  impactScore  Int      @default(100)
+  streakDays   Int      @default(0)
+  lastActiveAt DateTime @default(now())
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  wallet        Wallet?
+  partner       Partner?
+  submissions   Submission[]
+  transactions  Transaction[]
+  purchases     MarketPurchase[]
+  refreshTokens RefreshToken[]
+}
+
+model RefreshToken {
+  id        String   @id @default(cuid())
+  userId    String
+  tokenHash String   @unique
+  expiresAt DateTime
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+}
+
+model Wallet {
+  id        String   @id @default(cuid())
+  userId    String   @unique
+  balance   BigInt   @default(0)
+  held      BigInt   @default(0)
+  version   Int      @default(0)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  updatedAt DateTime @updatedAt
+}
+
+model Partner {
+  id           String   @id @default(cuid())
+  userId       String   @unique
+  brandName    String
+  brandColor   String   @default("#7B2BFF")
+  brandInitial String   @db.VarChar(2)
+  description  String?
+  trustScore   Int      @default(50)
+  sparksBalance BigInt  @default(0)
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  quests       Quest[]
+  items        MarketItem[]
+  topups       PartnerTopup[]
+  createdAt    DateTime @default(now())
+}
+
+model PartnerTopup {
+  id           String   @id @default(cuid())
+  partnerId    String
+  amountCents  Int
+  sparksIssued BigInt
+  stripeId     String?  @unique
+  status       String   @default("pending")
+  partner      Partner  @relation(fields: [partnerId], references: [id])
+  createdAt    DateTime @default(now())
+}
+
+model Quest {
+  id               String     @id @default(cuid())
+  partnerId        String
+  title            String
+  description      String
+  type             QuestType
+  difficulty       Difficulty
+  reward           Int
+  durationMin      Int
+  premium          Boolean    @default(false)
+  status           QuestStatus @default(ACTIVE)
+  participantCount Int        @default(0)
+  tags             String[]
+  requiredTier     Tier       @default(EXPLORER)
+  proofRequired    String?
+  partner          Partner    @relation(fields: [partnerId], references: [id])
+  submissions      Submission[]
+  createdAt        DateTime   @default(now())
+  expiresAt        DateTime?
+
+  @@index([status, premium])
+}
+
+model Submission {
+  id              String   @id @default(cuid())
+  questId         String
+  userId          String
+  status          SubmissionStatus @default(PENDING)
+  proofText       String?
+  proofUrls       String[]
+  holdAmount      Int
+  rejectionReason String?
+  reviewedAt      DateTime?
+  expiresAt       DateTime
+  quest           Quest    @relation(fields: [questId], references: [id])
+  user            User     @relation(fields: [userId], references: [id])
+  createdAt       DateTime @default(now())
+
+  @@unique([questId, userId])
+  @@index([status, expiresAt])
+}
+
+model Transaction {
+  id           String   @id @default(cuid())
+  userId       String
+  type         TransactionType
+  amount       BigInt
+  balanceAfter BigInt
+  refId        String?
+  description  String?
+  user         User     @relation(fields: [userId], references: [id])
+  createdAt    DateTime @default(now())
+
+  @@index([userId, createdAt])
+}
+
+model MarketItem {
+  id            String   @id @default(cuid())
+  partnerId     String
+  title         String
+  description   String?
+  priceSparks   Int
+  originalPrice String
+  category      String
+  imageUrl      String?
+  emoji         String?
+  stock         Int      @default(-1)
+  hot           Boolean  @default(false)
+  active        Boolean  @default(true)
+  partner       Partner  @relation(fields: [partnerId], references: [id])
+  purchases     MarketPurchase[]
+  createdAt     DateTime @default(now())
+
+  @@index([active, category])
+}
+
+model MarketPurchase {
+  id          String   @id @default(cuid())
+  userId      String
+  itemId      String
+  priceSparks Int
+  qrCode      String   @unique
+  redeemed    Boolean  @default(false)
+  user        User     @relation(fields: [userId], references: [id])
+  item        MarketItem @relation(fields: [itemId], references: [id])
+  createdAt   DateTime @default(now())
+  redeemedAt  DateTime?
+
+  @@index([userId, createdAt])
+}

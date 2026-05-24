@@ -1,0 +1,32 @@
+{
+  "expo": {
+    "name": "BoostLink",
+    "slug": "boostlink",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "dark",
+    "backgroundColor": "#070014",
+    "splash": {
+      "resizeMode": "contain",
+      "backgroundColor": "#070014"
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.boostlink.app"
+    },
+    "android": {
+      "package": "com.boostlink.app",
+      "adaptiveIcon": {
+        "backgroundColor": "#070014"
+      }
+    },
+    "web": {
+      "bundler": "metro",
+      "name": "BoostLink — Sparks of Attention",
+      "shortName": "BoostLink",
+      "themeColor": "#070014",
+      "backgroundColor": "#070014"
+    },
+    "plugins": []
+  }
+}

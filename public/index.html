@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>BoostLink — Sparks of Attention</title>
+    <meta name="theme-color" content="#070014" />
+    <style>
+      html, body, #root {
+        margin: 0;
+        padding: 0;
+        height: 100%;
+        background: #050010;
+        color: #fff;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      }
+      body { overflow-y: auto; overflow-x: hidden; }
+      *::-webkit-scrollbar { width: 10px; height: 10px; }
+      *::-webkit-scrollbar-track { background: #03000B; }
+      *::-webkit-scrollbar-thumb { background: rgba(123,43,255,0.6); border-radius: 10px; }
+      *::-webkit-scrollbar-thumb:hover { background: rgba(255,60,172,0.7); }
+
+      #bl-splash {
+        position: fixed;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-direction: column;
+        background: radial-gradient(circle at 30% 20%, #1A0033, #03000B 70%);
+        z-index: 9999;
+        transition: opacity 320ms ease;
+      }
+      #bl-splash .logo {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+      }
+      #bl-splash .mark {
+        width: 56px;
+        height: 56px;
+        border-radius: 18px;
+        background: linear-gradient(135deg, #00F5D4, #7B2BFF);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #0A0020;
+        font-weight: 900;
+        font-size: 28px;
+        box-shadow: 0 14px 40px rgba(123,43,255,0.55);
+      }
+      #bl-splash .name {
+        color: #fff;
+        font-size: 28px;
+        font-weight: 900;
+        letter-spacing: 6px;
+      }
+      #bl-splash .ring {
+        margin-top: 28px;
+        width: 36px;
+        height: 36px;
+        border: 3px solid rgba(255,255,255,0.12);
+        border-top-color: #00F5D4;
+        border-radius: 50%;
+        animation: bl-spin 0.9s linear infinite;
+      }
+      #bl-splash .hint {
+        color: rgba(255,255,255,0.45);
+        margin-top: 16px;
+        letter-spacing: 1.6px;
+        font-size: 11px;
+        text-transform: uppercase;
+      }
+      @keyframes bl-spin { to { transform: rotate(360deg); } }
+      .bl-hidden { opacity: 0 !important; pointer-events: none; }
+    </style>
+  </head>
+  <body>
+    <noscript>Чтобы открыть BoostLink, включи JavaScript.</noscript>
+    <div id="root"></div>
+    <div id="bl-splash">
+      <div class="logo">
+        <div class="mark">B</div>
+        <div class="name">BOOSTLINK</div>
+      </div>
+      <div class="ring"></div>
+      <div class="hint">Sparks of Attention · загрузка</div>
+    </div>
+    <script>
+      window.addEventListener('load', function () {
+        setTimeout(function () {
+          var s = document.getElementById('bl-splash');
+          if (s) {
+            s.classList.add('bl-hidden');
+            setTimeout(function () { s.remove(); }, 400);
+          }
+        }, 600);
+      });
+    </script>
+  </body>
+</html>
